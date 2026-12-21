@@ -1,0 +1,16 @@
+{
+    "name": "yannis/tmdb-project",
+    "description": "Projet cinéma avec l'API TMDB",
+    "type": "project",
+    "license": "proprietary",
+    "authors": [
+        {
+            "name": "Yannis Abdelaziz",
+            "email": "abzyannis27@gmail.com"
+        }
+    ],
+    "minimum-stability": "stable",
+    "require": {
+        "guzzlehttp/guzzle": "^8.8"
+    }
+}
