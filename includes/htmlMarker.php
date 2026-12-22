@@ -10,7 +10,7 @@ function makeMovieCard(array $movieArray): string
 
     $data = [
         'imgWidth' => IMG_WIDTH,
-        'posterPath' => htmlspecialchars($movieArray['poster_path']),
+        'posterPath' => htmlspecialchars($movieArray['poster_path'] ?? ''),
         'title' => htmlspecialchars($truncateText($movieArray['title'], MOVIE_TITLE_MAX_LENGTH)),
         'overview' => htmlspecialchars($truncateText($movieArray['overview'], MOVIE_OVERVIEW_MAX_LENGHT)),
         'id' => (int) $movieArray['id']
@@ -50,6 +50,24 @@ function makeMovieGallery(array $movies): string
     return $html;
 }
 
+function buildPageUrl(int $page, array $params = []): string
+{
+    $params['page'] = $page;
+    return '?' . http_build_query($params);
+}
+
+function calculatePageRange(int $currentPage, int $totalPages, int $maxVisible = 5): array
+{
+    $startPage = max(1, $currentPage - floor($maxVisible / 2));
+    $endPage = min($totalPages, $startPage + $maxVisible - 1);
+
+    // Ajuster le début si on est près de la fin
+    if ($endPage - $startPage + 1 < $maxVisible) {
+        $startPage = max(1, $endPage - $maxVisible + 1);
+    }
+
+    return ['start' => $startPage, 'end' => $endPage];
+}
 
 function makePagination(int $currentPage, int $totalPages, array $queryParams = []): string
 {
@@ -68,8 +86,18 @@ function makePagination(int $currentPage, int $totalPages, array $queryParams = 
         $prevUrl
     );
 
-    $startPage = max(1, $currentPage - 2);
-    $endPage = min($totalPages, $currentPage + 2);
+    $pageRange = calculatePageRange($currentPage, $totalPages);
+    $startPage = $pageRange['start'];
+    $endPage = $pageRange['end'];
+
+
+    if ($currentPage > 3) {
+        $pagination .= '<li class="page-item"><a class="page-link" href="'  . buildPageUrl(1, $queryParams) . '">1</a></li>';
+
+        if ($currentPage > 4) {
+            $pagination .= '<li class="page-item disabled"><span class="page-link">...</span></li>';
+        }
+    }
 
     for ($page = $startPage; $page <= $endPage; $page++) {
         $queryParams['page'] = $page;
@@ -84,6 +112,13 @@ function makePagination(int $currentPage, int $totalPages, array $queryParams = 
             $pageUrl,
             $page
         );
+    }
+
+    if ($currentPage < $totalPages - 2) {
+        if ($currentPage < $totalPages - 3) {
+            $pagination .= '<li class="page-item disabled"><span class="page-link">...</span></li>';
+        }
+        $pagination .= '<li class="page-item"><a class="page-link" href="' . buildPageUrl($totalPages, $queryParams) . '">' . $totalPages . '</a></li>';
     }
 
     $nextDisabled = $currentPage >= $totalPages ? 'disabled' : '';

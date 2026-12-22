@@ -13,10 +13,10 @@
         <div class="container">
 
             <a class="navbar-brand" href="/"><?= ENV['APP_NAME'] ?></a>
-            
+
             <form class="d-flex ms-auto" method="GET">
                 <input type="hidden" name="action" value="search">
-                <input class="form-control me-2" type="search" name="query" placeholder="Rechercher un film..." value="...">
+                <input class="form-control me-2" type="search" minlength="2" name="query" placeholder="Rechercher un film..." value="<?= htmlspecialchars($_GET['query'] ?? '', ENT_QUOTES) ?>">
                 <button class="btn btn-outline-light" type="submit">Rechercher</button>
             </form>
 
